@@ -1,0 +1,18 @@
+# ============================================
+# Ansible - Main Playbook
+# File: ansible/deploy.yml
+# ============================================
+
+---
+- name: Deploy KRUSH_AI on EC2
+  hosts: krush_servers
+  become: true
+  gather_facts: true
+
+  vars:
+    app_dir: /opt/krush_ai
+    repo_url: "https://github.com/rohitsingh2814/KRUSH_AI.git"
+
+  roles:
+    - docker
+    - app

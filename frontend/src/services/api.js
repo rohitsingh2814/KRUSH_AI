@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://krush-ai.onrender.com/api",
+  baseURL: import.meta.env.VITE_API_URL || "http://krush-ai.duckdns.org/api",
   withCredentials: true,
 });
 

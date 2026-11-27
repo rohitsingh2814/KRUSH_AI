@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import {
   Upload,
@@ -41,7 +41,15 @@ function Analysis() {
 
   const [error, setError] = useState("");
 
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState(() => {
+    // Restore result from sessionStorage on page load / refresh
+    try {
+      const saved = sessionStorage.getItem("krush_last_result");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
 
   // ==========================================
@@ -125,6 +133,9 @@ function Analysis() {
     setResult(null);
 
     setError("");
+
+    // Clear the persisted result when user starts fresh
+    sessionStorage.removeItem("krush_last_result");
   };
 
 
@@ -206,6 +217,12 @@ function Analysis() {
       if (data.success) {
 
         setResult(data);
+
+        // Persist so result survives a page refresh
+        sessionStorage.setItem(
+          "krush_last_result",
+          JSON.stringify(data)
+        );
 
       } else {
 

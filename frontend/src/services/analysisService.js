@@ -15,3 +15,11 @@ export const analyzeOutfit = async (photo, occasion) => {
 
   return response.data;
 };
+
+
+export const getHistory = async () => {
+
+  const response = await api.get("/analysis/history");
+
+  return response.data;
+};

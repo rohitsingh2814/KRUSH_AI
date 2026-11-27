@@ -6,6 +6,7 @@ import {
   User,
   LogOut,
   LayoutDashboard,
+  History,
 } from "lucide-react";
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -159,15 +160,15 @@ function Navbar() {
               </Link>
 
               <Link
-                to="/dashboard"
+                to="/history"
                 onClick={() => setDropdownOpen(false)}
                 className={`text-sm font-medium transition ${
-                  location.pathname === "/dashboard"
+                  location.pathname === "/history"
                     ? "text-gray-900"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
-                Dashboard
+                History
               </Link>
 
               <Link
@@ -307,6 +308,17 @@ function Navbar() {
                     >
                       <LayoutDashboard size={18} />
                       Dashboard
+                    </Link>
+
+                    {/* History */}
+
+                    <Link
+                      to="/history"
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    >
+                      <History size={18} />
+                      History
                     </Link>
 
                     {/* Profile */}

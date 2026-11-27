@@ -1,0 +1,119 @@
+# ============================================
+# Ansible Role: app - Clone & Run App with Docker Compose
+# File: ansible/roles/app/tasks/main.yml
+# ============================================
+
+---
+- name: Create app directory
+  file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+
+- name: Clone or update KRUSH_AI repository
+  git:
+    repo: "{{ repo_url }}"
+    dest: "{{ app_dir }}"
+    version: main
+    force: yes
+  become_user: ubuntu
+
+- name: Copy backend .env file to server
+  copy:
+    src: backend.env
+    dest: "{{ app_dir }}/backend/.env"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0600"
+
+- name: Copy frontend .env file to server
+  copy:
+    src: frontend.env
+    dest: "{{ app_dir }}/frontend/.env"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Copy docker-compose.yml to server
+  copy:
+    src: docker-compose.yml
+    dest: "{{ app_dir }}/docker-compose.yml"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Copy backend Dockerfile to server
+  copy:
+    src: backend.Dockerfile
+    dest: "{{ app_dir }}/backend/Dockerfile"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Copy frontend Dockerfile to server
+  copy:
+    src: frontend.Dockerfile
+    dest: "{{ app_dir }}/frontend/Dockerfile"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Copy nginx.conf to server
+  copy:
+    src: nginx.conf
+    dest: "{{ app_dir }}/frontend/nginx.conf"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Copy fixed api.js (uses VITE_API_URL instead of localhost)
+  copy:
+    src: src/services/api.js
+    dest: "{{ app_dir }}/frontend/src/services/api.js"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Stop existing containers (if any)
+  shell: docker compose down --remove-orphans
+  args:
+    chdir: "{{ app_dir }}"
+  ignore_errors: yes
+
+- name: Build and start containers with Docker Compose
+  shell: docker compose up --build -d
+  args:
+    chdir: "{{ app_dir }}"
+
+- name: Wait for backend to be healthy
+  uri:
+    url: "http://localhost:5000"
+    status_code: [200, 404]
+    timeout: 5
+  register: result
+  until: result.status in [200, 404]
+  retries: 12
+  delay: 10
+  ignore_errors: yes
+
+- name: Wait for frontend (nginx) to be healthy
+  uri:
+    url: "http://localhost:80"
+    status_code: 200
+    timeout: 5
+  register: result
+  until: result.status == 200
+  retries: 12
+  delay: 10
+  ignore_errors: yes
+
+- name: Show running containers
+  shell: docker ps
+  register: containers
+  changed_when: false
+
+- name: Display container status
+  debug:
+    msg: "{{ containers.stdout_lines }}"

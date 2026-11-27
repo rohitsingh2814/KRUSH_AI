@@ -269,6 +269,48 @@ const analyzeOutfit = async (req, res) => {
 };
 
 
+const getHistory = async (req, res) => {
+
+    try {
+
+        const user = req.user;
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+
+        const analyses = await Analysis.find({ user: user._id })
+            .sort({ createdAt: -1 })
+            .select("-__v");
+
+
+        return res.status(200).json({
+            success: true,
+            analyses
+        });
+
+
+    } catch (error) {
+
+        console.error(
+            "Get history error:",
+            error
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch history"
+        });
+
+    }
+};
+
+
 module.exports = {
-    analyzeOutfit
+    analyzeOutfit,
+    getHistory
 };

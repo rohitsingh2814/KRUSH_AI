@@ -9,7 +9,8 @@ const upload =
     require("../middleware/upload.middleware");
 
 const {
-    analyzeOutfit
+    analyzeOutfit,
+    getHistory
 } = require("../controllers/analysis.controller");
 
 
@@ -18,6 +19,13 @@ router.post(
     protect,
     upload.single("photo"),
     analyzeOutfit
+);
+
+
+router.get(
+    "/history",
+    protect,
+    getHistory
 );
 
 

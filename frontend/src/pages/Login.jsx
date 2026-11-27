@@ -93,7 +93,7 @@ function Login() {
 
         // Go to dashboard
 
-         window.location.href = "/dashboard";
+         window.location.href = "/";
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -123,7 +123,7 @@ function Login() {
 
         localStorage.setItem("user", JSON.stringify(data.user));
 
-        navigate("/dashboard");
+        window.location.href = "/";
       }
     } catch (error) {
       console.error("Google login error:", error);
